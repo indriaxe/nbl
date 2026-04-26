@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>my dearest, Nabil</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #fdfbfb;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #2d3748;
+            overflow: hidden;
+        }
+        .container {
+            background: #ffffff;
+            padding: 50px 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            transition: opacity 0.4s ease;
+        }
+        h1 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1a202c;
+        }
+        p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #4a5568;
+            margin-bottom: 35px;
+        }
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            position: relative;
+            height: 45px;
+        }
+        .btn {
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            min-width: 120px;
+        }
+        .btn-iya {
+            background-color: #2b6cb0;
+            color: #ffffff;
+        }
+        .btn-iya:hover {
+            background-color: #2c5282;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(43, 108, 176, 0.2);
+        }
+        .btn-tidak {
+            background-color: #e2e8f0;
+            color: #4a5568;
+            position: absolute;
+            left: 55%; /* Mengatur posisi awal di sebelah tombol Iya */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="card-container">
+        <h1 id="teks-judul">Memuat pesan...</h1>
+        <p id="teks-deskripsi"></p>
+        <div class="button-group" id="tempat-tombol">
+            </div>
+    </div>
+
+    <script>
+        // KAMU BISA EDIT CERITANYA DI SINI
+        const cerita = [
+            {
+                judul: "Hi sayangku!",
+                deskripsi: "Coba y pencet tombol gak sayang akunya, kalau bisa km pencet tak kasih 100k :p",
+                teksIya: "sayang kamu",
+                teksTidak: "gak sayang kamu"
+            },
+            {
+                judul: "Ndak bisa wle",
+                deskripsi: "Yoiku bil, sayangku ke km iku lebih mahal daripada uang 100k, beryukur o kon dek!",
+                teksIya: "iya sayang",
+                teksTidak: "mbo"
+            },
+            {
+                judul: "Last part",
+                deskripsi: "Aku sayang pol ke kamu bil, maafin aku ya belum bisa jadi pasangan yang baik buat kamu, aku ngerti aku masih banyak kurang e, belum sepenuhnya paham sama ego kamu, belum bisa ngasih usaha yang kamu mau, kaku, dan banyak lagi.",
+                teksIya: "dimaafin",
+                teksTidak: "ga dimaafin"
+            },
+            {
+                judul: "Tapi boonk!",
+                deskripsi: "Berkat km, ak jadi bisa belajar bikin ginian pake coding, mksh loh y.",
+                teksIya: "ya kak",
+                teksTidak: "ya dek"
+            }
+        ];
+
+        let partSekarang = 0;
+
+        function tampilkanPart(index) {
+            const data = cerita[index];
+            const container = document.getElementById('card-container');
+            
+            // Efek transisi halus (fade in/out) saat ganti halaman
+            container.style.opacity = 0;
+            
+            setTimeout(() => {
+                document.getElementById('teks-judul').innerText = data.judul;
+                document.getElementById('teks-deskripsi').innerText = data.deskripsi;
+                
+                const tempatTombol = document.getElementById('tempat-tombol');
+                tempatTombol.innerHTML = ''; // Bersihkan tombol sebelumnya
+
+                // --- Membuat Tombol "IYA" ---
+                const btnIya = document.createElement('button');
+                btnIya.className = 'btn btn-iya';
+                btnIya.innerText = data.teksIya;
+                btnIya.onclick = () => {
+                    if (partSekarang < cerita.length - 1) {
+                        partSekarang++;
+                        tampilkanPart(partSekarang);
+                    } else {
+                        tamat(); // Kalau array sudah habis, panggil fungsi tamat
+                    }
+                };
+                tempatTombol.appendChild(btnIya);
+
+                // --- Membuat Tombol "TIDAK" ---
+                const btnTidak = document.createElement('button');
+                btnTidak.className = 'btn btn-tidak';
+                btnTidak.innerText = data.teksTidak;
+                
+                // Menambahkan fungsi lari untuk mouse (laptop) dan touch (HP)
+                btnTidak.onmouseover = function() { lari(this); };
+                btnTidak.ontouchstart = function(e) { 
+                    e.preventDefault(); // Mencegah tombol kepencet di HP
+                    lari(this); 
+                };
+                
+                tempatTombol.appendChild(btnTidak);
+                
+                container.style.opacity = 1;
+            }, 300); 
+        }
+
+        function lari(elemen) {
+            // Logika kalkulasi agar tombol kabur tapi tidak keluar dari layar
+            const maxX = window.innerWidth - elemen.offsetWidth - 20;
+            const maxY = window.innerHeight - elemen.offsetHeight - 20;
+            
+            const x = Math.max(10, Math.floor(Math.random() * maxX));
+            const y = Math.max(10, Math.floor(Math.random() * maxY));
+            
+            elemen.style.position = 'fixed';
+            elemen.style.left = `${x}px`;
+            elemen.style.top = `${y}px`;
+        }
+
+        function tamat() {
+            const container = document.getElementById('card-container');
+            container.style.opacity = 0;
+            
+            setTimeout(() => {
+                // Pesan penutup setelah semua part selesai
+                container.innerHTML = `
+                    <h1 style="color: #2b6cb0;">So...</h1>
+                    <p style="margin-bottom: 0;">Thank you for coming into my life. It may be far beyond what you realize, but my love for you is truly that deep. I’ll always do my best for you, Bil—always. Please stay with me, okay? I notice every little change in you, even the ones you don’t say out loud.</p>
+                `;
+                container.style.opacity = 1;
+            }, 300);
+        }
+
+        // Jalankan part pertama saat halaman dibuka
+        window.onload = () => {
+            tampilkanPart(0);
+        };
+    </script>
+</body>
+</html>
